@@ -1,0 +1,15 @@
+logs/*
+tmp/*
+images/*
+.DS_Store
+.idea
+.sass-cache
+npm-debug.log
+build
+build/*
+node_modules
+node_modules/*
+.env.local
+.env
+closer-firebase-key.json
+moos-service-account.json

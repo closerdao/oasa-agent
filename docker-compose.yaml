@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: regenerative-agent-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    networks:
+      - regenerative-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  agent-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: regenerative-agent-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=mongodb://admin:password@mongodb:27017/regenerative-agent?authSource=admin
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - regenerative-network
+    restart: unless-stopped
+
+networks:
+  regenerative-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
